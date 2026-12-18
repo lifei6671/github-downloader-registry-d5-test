@@ -1,0 +1,114 @@
+name: Publish catalog
+on:
+  workflow_dispatch:
+    inputs:
+      initialize:
+        description: Initialize the approved master commit once
+        type: boolean
+        default: false
+  push:
+    branches: [master]
+permissions: {}
+concurrency:
+  group: publish-catalog
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    if: github.repository == 'lifei6671/github-downloader-registry-d5-test' && github.ref == 'refs/heads/master' && (github.event_name == 'workflow_dispatch' || vars.CATALOG_ACTIVE == 'true')
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      source: ${{ steps.generate.outputs.source }}
+      manifest: ${{ steps.generate.outputs.manifest }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: master
+          persist-credentials: false
+      - id: generate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+          INITIALIZE: ${{ inputs.initialize }}
+          INIT_COMMIT: ${{ vars.INIT_COMMIT }}
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
+        run: python3 automation/publish.py generate
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && !cancelled()
+        with:
+          name: rotation
+          path: ${{ runner.temp }}/publication/state.json
+          if-no-files-found: ignore
+          retention-days: 14
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: steps.generate.outputs.manifest != ''
+        with:
+          name: publication-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/publication/manifest.json
+            ${{ runner.temp }}/publication/catalog.json
+          if-no-files-found: error
+          retention-days: 7
+
+  stage:
+    needs: generate
+    if: needs.generate.outputs.manifest != ''
+    environment: catalog
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      commit: ${{ steps.stage.outputs.commit }}
+      prior: ${{ steps.stage.outputs.prior }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ needs.generate.outputs.source }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: publication-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/publication
+      - id: stage
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED: ${{ needs.generate.outputs.manifest }}
+          INIT_COMMIT: ${{ vars.INIT_COMMIT }}
+        run: python3 automation/publish.py stage
+
+  attest:
+    needs: stage
+    if: needs.stage.outputs.commit != ''
+    permissions:
+      statuses: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ needs.stage.outputs.commit }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$COMMIT" -f state=success -f context=registry/publication \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+  publish:
+    needs: [generate, stage, attest]
+    environment: catalog
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ needs.generate.outputs.source }}
+      - env:
+          PUBLISH_SHA: ${{ needs.stage.outputs.commit }}
+          PRIOR_SHA: ${{ needs.stage.outputs.prior }}
+          SOURCE_SHA: ${{ needs.generate.outputs.source }}
+        run: python3 automation/publish.py write

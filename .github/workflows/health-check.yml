@@ -1,0 +1,58 @@
+name: Check published packages
+on:
+  workflow_dispatch:
+    inputs:
+      advance:
+        description: Simulate one day between independent checks on this test repository
+        type: boolean
+        default: false
+      package_ids:
+        description: Published package IDs, comma separated. Leave blank for due packages.
+        type: string
+        required: false
+permissions: {}
+concurrency:
+  group: registry-health
+  cancel-in-progress: false
+jobs:
+  check:
+    if: >-
+      github.repository_id == '1501858042' && github.ref == 'refs/heads/master' && github.run_attempt == 1 &&
+      ((github.event_name == 'workflow_dispatch' && github.actor_id == '3665700') ||
+      (github.event_name == 'schedule' && vars.HEALTH_ACTIVE == 'true' &&
+      (github.event.schedule == '17 9 * * *' || vars.HEALTH_LARGE == 'true')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Check published snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+          ADVANCE: ${{ inputs.advance }}
+          PACKAGE_IDS: ${{ inputs.package_ids }}
+        run: python3 automation/health.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && !cancelled()
+        with:
+          name: health-state
+          path: ${{ runner.temp }}/health/health-state.json
+          retention-days: 14
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: health-report
+          path: ${{ runner.temp }}/health/health-report.json
+          retention-days: 14
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: health-markdown
+          path: ${{ runner.temp }}/health/health-report.md
+          retention-days: 14
+          if-no-files-found: error

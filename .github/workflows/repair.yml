@@ -1,0 +1,83 @@
+name: Review package repairs
+on:
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: registry-repair
+  cancel-in-progress: false
+env:
+  BOT_ID: ${{ vars.DISCOVERY_BOT_ID }}
+  TEST_ID: ${{ vars.REPAIR_TEST_ID }}
+  REPAIR_WRITE: ${{ vars.REPAIR_WRITE }}
+  REPAIR_ACTIVE: ${{ vars.REPAIR_ACTIVE }}
+jobs:
+  review:
+    if: >-
+      github.repository_id == '1501858042' && github.ref == 'refs/heads/master' && github.run_attempt == 1 &&
+      ((github.event_name == 'workflow_dispatch' && github.actor_id == '3665700') ||
+      (github.event_name == 'schedule' && vars.REPAIR_ACTIVE == 'true'))
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+      issues: read
+    outputs:
+      ready: ${{ steps.review.outputs.ready }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - id: review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 automation/repair.py review
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: repair-proposal
+          path: ${{ runner.temp }}/repair-proposal.json
+          if-no-files-found: ignore
+          retention-days: 1
+  submit:
+    needs: review
+    if: needs.review.outputs.ready == 'true' && vars.REPAIR_WRITE == 'true'
+    concurrency:
+      group: registry-submissions
+      cancel-in-progress: false
+    environment: repair-submission
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+      issues: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: repair-proposal
+          path: ${{ runner.temp }}
+      - name: Reconstruct and verify before requesting a write token
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 automation/repair.py prepare
+      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
+        id: app
+        with:
+          app-id: ${{ vars.REPAIR_APP_ID }}
+          private-key: ${{ secrets.REPAIR_PRIVATE_KEY }}
+          owner: lifei6671
+          repositories: github-downloader-registry-d5-test
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Submit one reviewed repair
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP_TOKEN: ${{ steps.app.outputs.token }}
+        run: python3 automation/repair.py submit

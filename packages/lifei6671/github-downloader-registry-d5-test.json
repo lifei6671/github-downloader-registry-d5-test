@@ -1,0 +1,35 @@
+{
+  "id": "github:1501858042",
+  "repository": {
+    "id": "1501858042",
+    "owner": "lifei6671",
+    "name": "github-downloader-registry-d5-test"
+  },
+  "name": "Synthetic Editor",
+  "category_id": "development",
+  "release": {
+    "mode": "latest",
+    "channel": "stable"
+  },
+  "description": "Inert ZIP fixture for D5 only",
+  "profiles": [
+    {
+      "id": "windows-amd64",
+      "name": "Windows x64",
+      "os": "windows",
+      "arch": "amd64",
+      "rules": [
+        {
+          "rule_id": "binary",
+          "enabled": true,
+          "extension": "zip",
+          "include_keywords": [
+            "editor",
+            "windows"
+          ],
+          "match_policy": "unique"
+        }
+      ]
+    }
+  ]
+}

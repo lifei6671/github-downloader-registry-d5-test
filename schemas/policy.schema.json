@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "discovery",
+    "submission",
+    "ai"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "discovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "topics",
+        "categories",
+        "excluded",
+        "licenses",
+        "star_reference",
+        "new_repo_days",
+        "max_search_pages_per_run",
+        "max_candidates_per_run",
+        "history_releases",
+        "graphql"
+      ],
+      "properties": {
+        "topics": {
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 1000,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9.-]{1,50}$"
+          }
+        },
+        "categories": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z0-9-]{1,50}$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "excluded": {
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 0,
+          "maxItems": 1000,
+          "items": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          }
+        },
+        "licenses": {
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 1000,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9.-]{1,50}$"
+          }
+        },
+        "star_reference": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "new_repo_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "max_search_pages_per_run": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "max_candidates_per_run": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "history_releases": {
+          "const": 3
+        },
+        "graphql": {
+          "type": "boolean"
+        }
+      }
+    },
+    "submission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dry_run",
+        "max_new_prs_per_utc_day",
+        "max_open_bot_prs",
+        "retry_after_days",
+        "test_ids"
+      ],
+      "properties": {
+        "dry_run": {
+          "type": "boolean"
+        },
+        "max_new_prs_per_utc_day": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "max_open_bot_prs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "retry_after_days": {
+          "const": 30
+        },
+        "test_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 0,
+          "maxItems": 2,
+          "items": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          }
+        }
+      }
+    },
+    "ai": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "model",
+        "max_calls_per_run",
+        "max_input_chars",
+        "max_description_chars",
+        "timeout_seconds",
+        "budget_micros",
+        "per_call_micros"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "model": {
+          "enum": [
+            "openai/gpt-4.1-mini"
+          ]
+        },
+        "max_calls_per_run": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "max_input_chars": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4000
+        },
+        "max_description_chars": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120
+        },
+        "timeout_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "budget_micros": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000000
+        },
+        "per_call_micros": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000000
+        }
+      }
+    }
+  }
+}

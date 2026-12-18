@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "match_version": 1,
+  "catalog_id": "f48ed0a9-9bdb-4fe4-9c38-a5be90dd976c",
+  "name": "D5 synthetic catalog",
+  "description": "Isolated test data only",
+  "categories": [
+    {
+      "name": "开发工具",
+      "id": "development"
+    },
+    {
+      "name": "命令行工具",
+      "id": "cli"
+    },
+    {
+      "name": "系统工具",
+      "id": "system"
+    },
+    {
+      "name": "多媒体",
+      "id": "media"
+    },
+    {
+      "name": "网络与传输",
+      "id": "network"
+    },
+    {
+      "name": "移动应用",
+      "id": "mobile"
+    }
+  ]
+}

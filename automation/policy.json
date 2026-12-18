@@ -1,0 +1,57 @@
+{
+  "discovery": {
+    "topics": [
+      "windows-app",
+      "macos-app",
+      "linux-app",
+      "android-app",
+      "ios-app",
+      "tauri",
+      "electron"
+    ],
+    "categories": {
+      "cli": "cli",
+      "shell": "cli",
+      "developer-tools": "development",
+      "networking": "network",
+      "multimedia": "media",
+      "system-utilities": "system",
+      "android-app": "mobile"
+    },
+    "excluded": [],
+    "licenses": [
+      "MIT",
+      "Apache-2.0",
+      "GPL-3.0",
+      "GPL-2.0",
+      "BSD-3-Clause",
+      "MPL-2.0",
+      "AGPL-3.0",
+      "ISC",
+      "BSD-2-Clause"
+    ],
+    "star_reference": 500,
+    "new_repo_days": 30,
+    "max_search_pages_per_run": 12,
+    "max_candidates_per_run": 100,
+    "history_releases": 3,
+    "graphql": false
+  },
+  "submission": {
+    "dry_run": true,
+    "max_new_prs_per_utc_day": 2,
+    "max_open_bot_prs": 10,
+    "retry_after_days": 30,
+    "test_ids": []
+  },
+  "ai": {
+    "enabled": false,
+    "model": "openai/gpt-4.1-mini",
+    "max_calls_per_run": 10,
+    "max_input_chars": 4000,
+    "max_description_chars": 120,
+    "timeout_seconds": 20,
+    "budget_micros": 0,
+    "per_call_micros": 0
+  }
+}

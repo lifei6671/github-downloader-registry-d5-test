@@ -1,0 +1,24 @@
+{
+  "repository": "lifei6671/github-downloader",
+  "source": "release",
+  "version": "0.4.3",
+  "tag": "v0.4.3",
+  "commit": "22878cfefe13027a22ce63d2d985d8d1bc0d17f53d35ee04841e88422a8951c2",
+  "schema_version": 1,
+  "match_version": 1,
+  "artifacts": {
+    "windows-amd64": {
+      "name": "github-downloader-registry-0.4.3-windows-amd64.exe",
+      "sha256": "3ccab0c6387ff651f05092e9a3bc2a95e270c5cbc7d573a25a1ca0541295f13d"
+    },
+    "darwin-universal": {
+      "name": "github-downloader-registry-0.4.3-darwin-universal",
+      "sha256": "d883c143d47d40ee9c71443776916a2bbbe59ccd8499d58827cb586772d89743"
+    },
+    "linux-amd64": {
+      "name": "github-downloader-registry-0.4.3-linux-amd64",
+      "sha256": "9bc2de10fc189cfce9fa2d1f57bcb0953e8ede71a45184f683892c57bf98a97b"
+    }
+  },
+  "fixture_run": 50273033725
+}
